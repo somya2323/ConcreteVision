@@ -73,10 +73,11 @@ class BuildingDataset(Dataset):
 
         # Read labels as float32
         label_values = (
-            self.data.loc[idx, CLASS_NAMES]
-            .astype("float32")
-            .to_numpy()
-        )
+    self.data.loc[idx, CLASS_NAMES]
+    .astype("float32")
+    .to_numpy()
+    .copy()
+)
 
         label = torch.from_numpy(label_values)
 
