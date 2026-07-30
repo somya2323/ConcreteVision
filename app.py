@@ -19,6 +19,8 @@ from torchvision.models import (
 from pytorch_grad_cam import GradCAM
 from pytorch_grad_cam.utils.image import show_cam_on_image
 
+from huggingface_hub import hf_hub_download
+
 
 # ==========================================================
 # PAGE CONFIG
@@ -103,16 +105,34 @@ CLASS_EMOJI = {
     "bulge": "📈"
 }
 
-CHECKPOINT_DIR = "outputs/checkpoints"
 OUTPUT_DIR = "outputs"
 GRADCAM_DIR = os.path.join(OUTPUT_DIR, "gradcam")
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(GRADCAM_DIR, exist_ok=True)
 
-MODEL_CHECKPOINTS = {
-    "ResNet50": os.path.join(CHECKPOINT_DIR, "best_resnet50.pth"),
-    "Swin Transformer": os.path.join(CHECKPOINT_DIR, "best_swin.pth")
+# ==========================================================
+# HUGGING FACE HUB CHECKPOINTS
+# ==========================================================
+
+REPO_ID = "somya2323/ConcreteVision-Models"
+
+
+def get_checkpoint(model_name):
+    filename = {
+        "resnet": "best_resnet50.pth",
+        "swin": "best_swin_model.pth"
+    }[model_name]
+
+    return hf_hub_download(
+        repo_id=REPO_ID,
+        filename=filename
+    )
+
+
+MODEL_CHECKPOINT_KEYS = {
+    "ResNet50": "resnet",
+    "Swin Transformer": "swin"
 }
 
 # ==========================================================
@@ -172,10 +192,10 @@ MODEL_BUILDERS = {
 @st.cache_resource(show_spinner=False)
 def load_model(model_name):
 
-    checkpoint = MODEL_CHECKPOINTS[model_name]
-
-    if not os.path.exists(checkpoint):
-        return None, f"Checkpoint not found: `{checkpoint}`"
+    try:
+        checkpoint = get_checkpoint(MODEL_CHECKPOINT_KEYS[model_name])
+    except Exception as exc:
+        return None, f"Failed to download checkpoint for {model_name} from `{REPO_ID}`: {exc}"
 
     model = MODEL_BUILDERS[model_name]()
 
