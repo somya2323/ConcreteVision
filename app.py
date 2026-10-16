@@ -18,6 +18,7 @@ from torchvision.models import (
 
 from pytorch_grad_cam import GradCAM
 from pytorch_grad_cam.utils.image import show_cam_on_image
+from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 
 from huggingface_hub import hf_hub_download
 
@@ -261,7 +262,16 @@ def compute_gradcam(model, model_name, image, input_tensor):
         reshape_transform=reshape_transform
     )
 
-    grayscale_cam = cam(input_tensor=input_tensor)[0]
+    with torch.no_grad():
+    output = model(input_tensor)
+
+target_class = int(torch.argmax(output, dim=1).item())
+targets = [ClassifierOutputTarget(target_class)]
+
+grayscale_cam = cam(
+    input_tensor=input_tensor,
+    targets=targets
+)[0]
 
     rgb_image = image.resize((IMAGE_SIZE, IMAGE_SIZE))
     rgb_image = np.array(rgb_image).astype(np.float32) / 255.0
