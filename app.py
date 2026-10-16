@@ -253,6 +253,7 @@ def get_target_layers(model, model_name):
         return [model.layers[-1].blocks[-1].norm2], swin_reshape_transform
 
 
+
 def compute_gradcam(model, model_name, image, input_tensor):
     target_layers, reshape_transform = get_target_layers(model, model_name)
 
@@ -263,15 +264,15 @@ def compute_gradcam(model, model_name, image, input_tensor):
     )
 
     with torch.no_grad():
-    output = model(input_tensor)
+        output = model(input_tensor)
 
-target_class = int(torch.argmax(output, dim=1).item())
-targets = [ClassifierOutputTarget(target_class)]
+    target_class = int(torch.argmax(output, dim=1).item())
+    targets = [ClassifierOutputTarget(target_class)]
 
-grayscale_cam = cam(
-    input_tensor=input_tensor,
-    targets=targets
-)[0]
+    grayscale_cam = cam(
+        input_tensor=input_tensor,
+        targets=targets
+    )[0]
 
     rgb_image = image.resize((IMAGE_SIZE, IMAGE_SIZE))
     rgb_image = np.array(rgb_image).astype(np.float32) / 255.0
@@ -283,6 +284,7 @@ grayscale_cam = cam(
     )
 
     return gradcam_image
+
 
 
 def build_report(model_name, inference_time, threshold, sorted_predictions, detected):
